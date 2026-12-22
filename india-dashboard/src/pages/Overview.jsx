@@ -1,13 +1,29 @@
-import styles from "./pages.module.css";
+ import Card from "../components/Card";
+import SalesTable from "../components/SalesTable";
+import StatTile from "../components/StatTile";
+import { formatMoney } from "../utils/format";
+import styles from "../styles/Stage2.module.css";
 
-export default function Overview() {
+export default function Overview({ records }) {
+  const completed = records.filter((record) => record.status === "Completed");
+  const revenue = completed.reduce((total, record) => total + record.amount, 0);
+  const average = completed.length ? revenue / completed.length : 0;
+  const recent = [...records]
+    .sort((a, b) => b.date.localeCompare(a.date))
+    .slice(0, 5);
+
   return (
-    <section aria-label="Overview">
-      <p className={styles.intro}>Your sales performance at a glance.</p>
+    <div className={styles.page}>
       <div className={styles.grid}>
-        <div className={styles.placeholder}>Summary metrics coming in Stage 2</div>
-        <div className={styles.placeholder}>Recent sales coming in Stage 2</div>
+        <StatTile label="Completed revenue" value={formatMoney(revenue)} />
+        <StatTile label="Completed sales" value={completed.length} />
+        <StatTile label="Average completed sale" value={formatMoney(average)} />
+        <StatTile label="Matching records" value={records.length} />
       </div>
-    </section>
+
+      <Card title="Recent sales">
+        <SalesTable records={recent} />
+      </Card>
+    </div>
   );
 }

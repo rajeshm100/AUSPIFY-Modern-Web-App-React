@@ -1,10 +1,10 @@
-import styles from "./pages.module.css";
+import Card from "../components/Card";
+import SalesTable from "../components/SalesTable";
 
-export default function Reports() {
+export default function Reports({ records }) {
   return (
-    <section aria-label="Reports">
-      <p className={styles.intro}>Review your sales records.</p>
-      <div className={styles.placeholder}>Sales table coming in Stage 2</div>
-    </section>
+    <Card title="Sales report">
+      <SalesTable records={records} />
+    </Card>
   );
 }
