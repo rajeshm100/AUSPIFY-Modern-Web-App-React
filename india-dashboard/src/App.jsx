@@ -1,4 +1,4 @@
- import { useState } from "react";
+ import { useEffect, useState } from "react";
 import Sidebar from "./components/Sidebar";
 import Header from "./components/Header";
 import DashboardState from "./components/DashboardState";
@@ -21,8 +21,18 @@ export default function App() {
     category: "all",
     search: "",
   });
+  const [debouncedSearch, setDebouncedSearch] = useState(filters.search);
 
-  const { records, loading, error, refresh } = useDashboardData(filters);
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setDebouncedSearch(filters.search);
+    }, 300);
+
+    return () => clearTimeout(timer);
+  }, [filters.search]);
+
+  const queryFilters = { ...filters, search: debouncedSearch };
+  const { records, loading, error, refresh } = useDashboardData(queryFilters);
   const Page = pages[activePage];
 
   function updateFilter(name, value) {

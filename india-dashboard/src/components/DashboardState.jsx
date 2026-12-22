@@ -1,4 +1,4 @@
-import styles from "./DashboardComponents.module.css";
+ import styles from "./DashboardComponents.module.css";
 
 export default function DashboardState({
   loading,
@@ -29,10 +29,10 @@ export default function DashboardState({
   if (isEmpty) {
     return (
       <p className={styles.state} role="status">
-        No sales match the current filters. Try changing your filters.
+        No transactions match the current filters. Try changing your filters.
       </p>
     );
   }
 
   return children;
-}
+} 

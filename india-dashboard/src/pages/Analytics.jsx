@@ -1,25 +1,26 @@
- import Card from "../components/Card";
+ // src/pages/Analytics.jsx
+import Card from "../components/Card";
 import StatTile from "../components/StatTile";
 import { formatMoney } from "../utils/format";
 import styles from "../styles/Stage2.module.css";
 
 export default function Analytics({ records }) {
-  const completed = records.filter((record) => record.status === "Completed");
-  const revenue = completed.reduce((total, record) => total + record.amount, 0);
+  const netValue = records.reduce((total, record) => total + record.amount, 0);
+  const invoiceCount = new Set(records.map((record) => record.invoiceNo)).size;
 
   return (
     <div className={styles.page}>
       <div className={styles.grid}>
-        <StatTile label="Completed revenue" value={formatMoney(revenue)} />
-        <StatTile label="Completed sales" value={completed.length} />
-        <StatTile label="Matching records" value={records.length} />
+        <StatTile label="Net transaction value" value={formatMoney(netValue)} />
+        <StatTile label="Distinct invoices" value={invoiceCount} />
+        <StatTile label="Matching lines" value={records.length} />
       </div>
 
       <div className={styles.grid}>
-        <Card title="Revenue trend">
+        <Card title="Transaction value trend">
           <p>Chart coming in Stage 3.</p>
         </Card>
-        <Card title="Category chart">
+        <Card title="Product analysis">
           <p>Chart coming in Stage 3.</p>
         </Card>
       </div>

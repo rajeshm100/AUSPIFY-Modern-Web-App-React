@@ -1,13 +1,14 @@
- import Card from "../components/Card";
+// src/pages/Overview.jsx
+import Card from "../components/Card";
 import SalesTable from "../components/SalesTable";
 import StatTile from "../components/StatTile";
 import { formatMoney } from "../utils/format";
 import styles from "../styles/Stage2.module.css";
 
 export default function Overview({ records }) {
-  const completed = records.filter((record) => record.status === "Completed");
-  const revenue = completed.reduce((total, record) => total + record.amount, 0);
-  const average = completed.length ? revenue / completed.length : 0;
+  const netValue = records.reduce((total, record) => total + record.amount, 0);
+  const invoiceCount = new Set(records.map((record) => record.invoiceNo)).size;
+  const averageLineValue = records.length ? netValue / records.length : 0;
   const recent = [...records]
     .sort((a, b) => b.date.localeCompare(a.date))
     .slice(0, 5);
@@ -15,13 +16,16 @@ export default function Overview({ records }) {
   return (
     <div className={styles.page}>
       <div className={styles.grid}>
-        <StatTile label="Completed revenue" value={formatMoney(revenue)} />
-        <StatTile label="Completed sales" value={completed.length} />
-        <StatTile label="Average completed sale" value={formatMoney(average)} />
-        <StatTile label="Matching records" value={records.length} />
+        <StatTile label="Net transaction value" value={formatMoney(netValue)} />
+        <StatTile label="Distinct invoices" value={invoiceCount} />
+        <StatTile
+          label="Average line value"
+          value={formatMoney(averageLineValue)}
+        />
+        <StatTile label="Matching lines" value={records.length} />
       </div>
 
-      <Card title="Recent sales">
+      <Card title="Recent transaction lines">
         <SalesTable records={recent} />
       </Card>
     </div>

@@ -1,4 +1,4 @@
-// @vitest-environment jsdom
+ // @vitest-environment jsdom
 
 import { afterEach, expect, it, vi } from "vitest";
 import {
@@ -20,7 +20,7 @@ vi.mock("./services/dashboardService", () => ({
 // Keep page output predictable while testing App's record wiring.
 vi.mock("./pages/Overview", () => ({
   default: ({ records }) => (
-    <p>Overview records: {records.map((record) => record.id).join(", ")}</p>
+    <p>Overview records: {records.map ( (record) => record.id).join(", ")}</p>
   ),
 }));
 
@@ -38,6 +38,7 @@ vi.mock("./pages/Reports", () => ({
 
 afterEach(() => {
   cleanup();
+  vi.useRealTimers();
   vi.resetAllMocks();
 });
 
@@ -53,7 +54,7 @@ it("preserves shared filters and passes filtered records across pages", async ()
   vi.mocked(fetchDashboardData).mockImplementation(async (filters) => ({
     records:
       filters.period === "90d" &&
-      filters.category === "Software" &&
+      filters.category === "Uncategorized" &&
       filters.search === "sale-001"
         ? [{ id: "sale-001" }]
         : [{ id: "unfiltered" }],
@@ -67,15 +68,15 @@ it("preserves shared filters and passes filtered records across pages", async ()
     target: { value: "90d" },
   });
   fireEvent.change(screen.getByLabelText("Category"), {
-    target: { value: "Software" },
+    target: { value: "Uncategorized" },
   });
-  fireEvent.change(screen.getByLabelText("Search sales"), {
+  fireEvent.change(screen.getByLabelText("Search transactions"), {
     target: { value: "sale-001" },
   });
 
   expect(await screen.findByText("Overview records: sale-001")).toBeTruthy();
   expect(fetchDashboardData).toHaveBeenLastCalledWith(
-    { period: "90d", category: "Software", search: "sale-001" },
+    { period: "90d", category: "Uncategorized", search: "sale-001" },
     expect.objectContaining({ signal: expect.anything() }),
   );
 
@@ -88,15 +89,16 @@ it("preserves shared filters and passes filtered records across pages", async ()
   expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("Analytics");
   expect(screen.getByText("Analytics records: sale-001")).toBeTruthy();
   expect(screen.getByLabelText("Period").value).toBe("90d");
-  expect(screen.getByLabelText("Category").value).toBe("Software");
-  expect(screen.getByLabelText("Search sales").value).toBe("sale-001");
+  expect(screen.getByLabelText("Category").value).toBe("Uncategorized");
+  expect(screen.getByLabelText("Search transactions").value).toBe("sale-001");
 
   fireEvent.click(within(navigation).getByRole("button", { name: "Reports" }));
 
   expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("Reports");
   expect(screen.getByText("Reports records: sale-001")).toBeTruthy();
   expect(
-    within(navigation).getByRole("button", { name: "Reports" })
+    within(navigation)
+      .getByRole("button", { name: "Reports" })
       .getAttribute("aria-current"),
   ).toBe("page");
 });
@@ -132,4 +134,44 @@ it("refreshes with current filters and disables refresh while loading", async ()
 
   expect(await screen.findByText("Overview records: after")).toBeTruthy();
   expect(screen.getByRole("button", { name: "Refresh" }).disabled).toBe(false);
+});
+
+it("debounces search and fetches only the final value", async () => {
+  vi.mocked(fetchDashboardData).mockResolvedValue({
+    records: [{ id: "initial" }],
+  });
+
+  render(<App />);
+  await screen.findByText("Overview records: initial");
+
+  vi.useFakeTimers();
+  vi.mocked(fetchDashboardData).mockClear();
+
+  const search = screen.getByLabelText("Search transactions");
+
+  fireEvent.change(search, { target: { value: "sale" } });
+  expect(search.value).toBe("sale");
+
+  await act(async () => {
+    await vi.advanceTimersByTimeAsync(200);
+  });
+  expect(fetchDashboardData).not.toHaveBeenCalled();
+
+  fireEvent.change(search, { target: { value: "sale-001" } });
+  expect(search.value).toBe("sale-001");
+
+  await act(async () => {
+    await vi.advanceTimersByTimeAsync(299);
+  });
+  expect(fetchDashboardData).not.toHaveBeenCalled();
+
+  await act(async () => {
+    await vi.advanceTimersByTimeAsync(1);
+  });
+
+  expect(fetchDashboardData).toHaveBeenCalledTimes(1);
+  expect(fetchDashboardData).toHaveBeenLastCalledWith(
+    { period: "30d", category: "all", search: "sale-001" },
+    expect.objectContaining({ signal: expect.anything() }),
+  );
 });
