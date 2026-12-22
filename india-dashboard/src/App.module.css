@@ -9,6 +9,7 @@
 }
 
 .main {
+  box-sizing: border-box;
   width: min(100%, 1440px);
   margin: 0 auto;
   padding: var(--space-8);

@@ -47,4 +47,4 @@ it("shows an error and loads data after retry", async () => {
 
   expect(await screen.findByText("1 record loaded")).toBeTruthy();
   expect(fetchDashboardData).toHaveBeenCalledTimes(2);
-});
+}); 
