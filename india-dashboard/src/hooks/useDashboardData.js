@@ -1,43 +1,66 @@
-import { useCallback, useEffect, useState } from "react";
+ import { useCallback, useEffect, useState } from "react";
 import { fetchDashboardData } from "../services/dashboardService";
 
 export default function useDashboardData(filters) {
-  const [records, setRecords] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(null);
-  const [refreshCount, setRefreshCount] = useState(0);
-
   const { period, category, search } = filters;
 
+  const [request, setRequest] = useState(() => ({
+    period,
+    category,
+    search,
+    version: 0,
+  }));
+  const [result, setResult] = useState(null);
+
+  // React immediately retries this render with the updated request.
+  if (
+    request.period !== period ||
+    request.category !== category ||
+    request.search !== search
+  ) {
+    setRequest({
+      period,
+      category,
+      search,
+      version: request.version + 1,
+    });
+  }
+
   const refresh = useCallback(() => {
-    setRefreshCount((count) => count + 1);
+    setRequest((current) => ({
+      ...current,
+      version: current.version + 1,
+    }));
   }, []);
 
   useEffect(() => {
     const controller = new AbortController();
     let active = true;
 
-    setLoading(true);
-    setError(null);
-
     fetchDashboardData(
-      { period, category, search },
+      {
+        period: request.period,
+        category: request.category,
+        search: request.search,
+      },
       { signal: controller.signal },
     )
       .then((data) => {
         if (active) {
-          setRecords(data.records);
+          setResult({
+            version: request.version,
+            records: data.records,
+            error: null,
+          });
         }
       })
-      .catch ( (requestError) => {
-        if (active && requestError.name !== "AbortError") {
-          setError(requestError);
-          setRecords([]);
-        }
-      })
-      .finally(() => {
-        if (active) {
-          setLoading(false);
+      .catch((error) => {
+        if (active && error.name !== "AbortError") {
+          setResult({
+            version: request.version,
+            records: [],
+            error,
+          });
         }
       });
 
@@ -45,7 +68,14 @@ export default function useDashboardData(filters) {
       active = false;
       controller.abort();
     };
-  }, [period, category, search, refreshCount]);
+  }, [request]);
 
-  return { records, loading, error, refresh };
+  const isCurrent = result?.version === request.version;
+
+  return {
+    records: result?.records ?? [],
+    loading: !isCurrent,
+    error: isCurrent ? result.error : null,
+    refresh,
+  };
 }
