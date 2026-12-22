@@ -1,0 +1,57 @@
+├── public
+│   ├── data
+│   │   └── online-retail.json
+│   ├── favicon.svg
+│   └── icons.svg
+├── src
+│   ├── assets
+│   │   ├── hero.png
+│   │   ├── react.svg
+│   │   └── vite.svg
+│   ├── components
+│   │   ├── Card.jsx
+│   │   ├── DashboardComponents.module.css
+│   │   ├── DashboardState.jsx
+│   │   ├── Header.jsx
+│   │   ├── Header.module.css
+│   │   ├── SalesTable.jsx
+│   │   ├── Sidebar.jsx
+│   │   ├── Sidebar.module.css
+│   │   └── StatTile.jsx
+│   ├── hooks
+│   │   ├── useDashboardData.filters.test.jsx
+│   │   ├── useDashboardData.js
+│   │   └── useDashboardData.test.jsx
+│   ├── pages
+│   │   ├── Analytics.jsx
+│   │   ├── Overview.jsx
+│   │   ├── pages.module.css
+│   │   └── Reports.jsx
+│   ├── public
+│   ├── scripts
+│   │   ├── online+retail
+│   │   │   └── Online Retail.xlsx
+│   │   ├── convert_online_retail.py
+│   │   └── online+retail.zip
+│   ├── services
+│   │   ├── dashboardService.js
+│   │   └── dashboardService.test.js
+│   ├── styles
+│   │   ├── globals.css
+│   │   └── Stage2.module.css
+│   ├── utils
+│   │   └── format.js
+│   ├── App.css
+│   ├── App.integration.test.jsx
+│   ├── App.jsx
+│   ├── App.module.css
+│   ├── index.css
+│   └── main.jsx
+├── .gitignore
+├── eslint.config.js
+├── index.html
+├── package-lock.json
+├── package.json
+├── README.md
+├── tree.txt
+└── vite.config.js

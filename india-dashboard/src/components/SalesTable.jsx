@@ -7,7 +7,12 @@ export default function SalesTable({ records }) {
   }
 
   return (
-    <div className={styles.tableWrapper}>
+    <div
+  className={styles.tableWrapper}
+  role="region"
+  aria-label="Sales matching the current filters"
+  tabIndex={0}
+>
       <table className={styles.table}>
         <caption className={styles.visuallyHidden}>
           Sales matching the current filters

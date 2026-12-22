@@ -1,90 +1,89 @@
- # India Dashboard Contracts
+# Online Retail Dashboard Contracts
 
 ## Record
 
+Each record represents one imported transaction line:
+
 {
-  id: "sale-001",
-  date: "2026-05-01",       // YYYY-MM-DD; IST calendar date
-  customer: "Mumbai Retail Co.",
-  category: "Software",
-  status: "Completed",      // Completed, Pending, or Refunded
-  amount: 120000            // INR, stored in paise
+id: "536365-0", // Invoice number plus source row index
+invoiceNo: "536365",
+date: "2010-12-01", // YYYY-MM-DD from the source invoice date
+customer: "Customer 17850",
+category: "Uncategorized",
+status: "Unknown", // Cancelled, Return, or Unknown
+amount: 15.30, // quantity \* unitPrice; can be negative
+description: "Product description",
+stockCode: "85123A",
+quantity: 6,
+unitPrice: 2.55,
+country: "United Kingdom"
 }
 
-Categories: Software, Services, Hardware.
-
-Amounts are non-negative integers in paise. Revenue is the sum of
-Completed amounts. Counts include all matching statuses. Amounts are
-mock transaction totals; no GST calculation or tax treatment is implied.
+- IDs are stable while the source rows and their ordering remain unchanged.
+- Amounts are transaction values, not paise. Confirm the source currency
+  before displaying a currency symbol.
+- Status is Cancelled when the invoice number starts with "C"; otherwise,
+  Return when quantity is negative; otherwise, Unknown.
+- Counts include all matching transaction lines and statuses.
+- Net transaction value is the sum of matching line amounts, including
+  negative amounts. It is not defined as completed revenue.
+- No tax treatment is implied.
 
 ## Filters
 
 {
-  period: "30d",            // "7d", "30d", "90d", or "all"
-  category: "all",          // "all" or an exact category
-  search: ""                // customer or record ID substring
+period: "30d", // "7d", "30d", "90d", or "all"
+category: "all", // "all" or an exact category
+search: ""
 }
 
-- Periods include today and the previous 6, 29, or 89 IST calendar days.
-- Search is trimmed and case-insensitive.
+- Relative periods end on the latest date in the entire imported dataset
+  and include the preceding 6, 29, or 89 calendar days.
+- Category matching is exact. The current adapter assigns every record
+  "Uncategorized".
+- Search is trimmed and case-insensitive. It matches a substring of
+  customer, record ID, invoice number, description, or stock code.
 - All filters apply together across all views.
-- Mock dates are generated relative to the current IST date. Records remain
-  unchanged during a browser session.
 
 ## Formatting
 
-- Display money in INR using `Intl.NumberFormat("en-IN", ...)`.
-- Convert paise to rupees for display.
-- Display dates in day-month-year format using `en-IN` and
-  `Asia/Kolkata`; preserve the record's IST calendar date.
+- Display amounts in the confirmed source currency; do not divide by 100.
+- Preserve the source calendar date when displaying dates.
+- Do not imply an IST conversion or tax calculation.
 
 ## Service and hook
 
 fetchDashboardData(filters, { signal } = {})
-  // Promise<{ records: Record[] }>
+// Promise<{ records: Record[] }>
 
 useDashboardData(filters)
-  // { records, loading, error, refresh }
+// { records, loading, error, refresh }
 
-- The service supports cancellation and rejects on failure.
-- The hook fetches when filters change or refresh is called.
-- New requests supersede old ones; aborts are not shown as errors.
-- Loading, error, retry, and empty states are visible.
-- A future REST adapter must preserve the service's filtering and return shape.
+- The service rejects on load failure and supports cancellation of an
+  individual caller's wait. Cancellation does not stop the shared fetch.
+- Successfully loaded records are cached for the page session. A refresh
+  reapplies filters to the cached data; it does not force a new download.
+- A failed load can be retried.
+- The hook fetches when filters change or refresh is called. New requests
+  supersede old ones; aborts are not shown as errors.
+- The UI provides loading, error, retry, and empty states.
+- A future REST adapter must preserve the agreed filtering and return shape.
 
-## Derived data
+## Derived data and charts
 
-- Compute totals and charts from the returned records.
-- Trend: completed revenue grouped by IST date, ascending.
-- Categories: completed revenue grouped by category.
-- Charts show an empty state when no completed revenue exists.
+- Compute metrics and charts from the returned records.
+- Net transaction value: sum of all matching amounts.
+- Distinct invoices: count unique invoice numbers.
+- Matching lines: count matching records.
+- Trend: net transaction value grouped by source calendar date, ascending.
+- Product analysis: net transaction value grouped by stock code.
+- Charts provide a textual summary or equivalent accessible data and show
+  an empty state when no records match.
 
-## Component props
+## Component and UI contracts
 
-Card        { title, children, className? }
-StatTile    { label, value, description? }
-Sidebar     { activePage, onNavigate }
-Header      { filters, onFilterChange, onRefresh, loading }
-ChartWidget { title, children, empty, emptyMessage? }
-DataTable   { records }
-Overview    { records }
-Analytics   { records }
-Reports     { records }
-
-- Page names: "overview", "analytics", "reports".
-- `onFilterChange(name, value)` updates one filter.
 - Pages receive filtered records; they do not fetch them.
-- Charts provide a textual summary or equivalent accessible data.
-
-## CSS tokens and naming
-
---color-bg          --color-surface     --color-text
---color-muted       --color-border      --color-primary
---color-success     --color-danger
---space-1           --space-2           --space-3
---space-4           --space-6           --space-8
---radius-sm         --radius-md         --radius-lg
---shadow-card
-
-Components use PascalCase, hooks use useCamelCase, and CSS Module classes
-use camelCase. Controls have labels and visible keyboard focus.
+- Page names are "overview", "analytics", and "reports".
+- Controls have labels and visible keyboard focus.
+- Reusable components and CSS tokens follow the project's documented
+  conventions.

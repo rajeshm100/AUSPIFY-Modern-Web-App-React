@@ -67,3 +67,8 @@
   white-space: nowrap;
   border: 0;
 }
+
+.tableWrapper:focus-visible {
+  outline: 3px solid #f29f05;
+  outline-offset: -3px;
+}

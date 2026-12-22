@@ -37,16 +37,18 @@ function mapTransaction(transaction, index) {
 function filterRecords(records, filters = {}) {
   const { period = "30d", category = "all", search = "" } = filters;
   const searchTerm = search.trim().toLowerCase();
-  const periodDays = { "7d": 7, "30d": 30, "90d": 90 };
 
-  // Anchor relative periods to the latest date in the imported dataset.
+  // Offsets from the latest dataset date, inclusive.
+  const periodOffsets = { "7d": 6, "30d": 30, "90d": 90 };
+
   const latestDate = records.reduce(
     (latest, record) => (record.date > latest ? record.date : latest),
     "",
   );
+  const offset = periodOffsets[period];
   const firstDate =
-    latestDate && periodDays[period]
-      ? subtractDays(latestDate, periodDays[period] - 1)
+    latestDate && offset !== undefined
+      ? subtractDays(latestDate, offset)
       : null;
 
   return records.filter((record) => {
@@ -66,8 +68,7 @@ function filterRecords(records, filters = {}) {
     return matchesPeriod && matchesCategory && matchesSearch;
   });
 }
-
- let recordsPromise;
+let recordsPromise;
 
 function loadRecords() {
   if (!recordsPromise) {
@@ -76,9 +77,7 @@ function loadRecords() {
     recordsPromise = fetch(url)
       .then((response) => {
         if (!response.ok) {
-          throw new Error(
-            `Failed to load transactions (${response.status}).`,
-          );
+          throw new Error(`Failed to load transactions (${response.status}).`);
         }
         return response.json();
       })
@@ -89,7 +88,6 @@ function loadRecords() {
         return transactions.map(mapTransaction);
       })
       .catch((error) => {
-        // Allow a later request to retry after a load failure.
         recordsPromise = undefined;
         throw error;
       });
@@ -125,11 +123,11 @@ function waitForRecords(promise, signal) {
   });
 }
 
- export async function fetchDashboardData(filters, { signal } = {}) {
+export async function fetchDashboardData(filters, { signal } = {}) {
   if (signal?.aborted) {
     throw new DOMException("Request aborted", "AbortError");
   }
 
   const records = await waitForRecords(loadRecords(), signal);
   return { records: filterRecords(records, filters) };
-} 
+}

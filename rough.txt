@@ -1,0 +1,28 @@
+﻿
+AUSPIFY-Modern-Web-App-React
+
+
+https://github.com/rajeshm100/AUSPIFY-Modern-Web-App-React.git
+
+
+
+Shall we start with useDashboardData.test.jsx followed by useDashboardData.filters.test.jsx
+
+Would you like to review the dashboard’s debounce tests next?
+
+
+Analytics.jsx
+dashboardService.js
+useDashboardData.js 
+
+
+(1) Analytics.jsx
+
+
+(2) dashboardService.js 
+
+
+(3) useDashboardData.js 
+Would you like to share src/utils/format.js so we can check its currency setting?
+
+.

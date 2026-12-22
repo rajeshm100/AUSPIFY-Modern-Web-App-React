@@ -134,8 +134,12 @@ describe("fetchDashboardData", () => {
     pending.resolve(response());
 
     const [firstResult, secondResult] = await Promise.all([first, second]);
-    expect(firstResult.records.map((record) => record.invoiceNo)).toEqual(["100"]);
-    expect(secondResult.records.map((record) => record.invoiceNo)).toEqual(["C101"]);
+    expect(firstResult.records.map((record) => record.invoiceNo)).toEqual([
+      "100",
+    ]);
+    expect(secondResult.records.map((record) => record.invoiceNo)).toEqual([
+      "C101",
+    ]);
   });
 
   it("aborts one caller without cancelling the shared load", async () => {
@@ -154,7 +158,9 @@ describe("fetchDashboardData", () => {
     pending.resolve(response());
 
     await expect(other).resolves.toMatchObject({
-      records: expect.arrayContaining([expect.objectContaining({ id: "100-0" })]),
+      records: expect.arrayContaining([
+        expect.objectContaining({ id: "100-0" }),
+      ]),
     });
     expect(fetchMock).toHaveBeenCalledTimes(1);
   });
@@ -186,16 +192,86 @@ describe("fetchDashboardData", () => {
     });
     expect(fetchMock).toHaveBeenCalledTimes(2);
   });
-  
+
   it("does not start a load when the signal is already aborted", async () => {
-  const controller = new AbortController();
-  controller.abort();
+    const controller = new AbortController();
+    controller.abort();
 
-  await expect(
-    fetchDashboardData({}, { signal: controller.signal }),
-  ).rejects.toMatchObject({ name: "AbortError" });
+    await expect(
+      fetchDashboardData({}, { signal: controller.signal }),
+    ).rejects.toMatchObject({ name: "AbortError" });
 
-  expect(fetchMock).not.toHaveBeenCalled();
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+  it.each([
+    ["30d", 30],
+    ["90d", 90],
+  ])(
+    "includes the exact %s boundary and excludes the day before it",
+    async (period, days) => {
+      const latest = new Date("2024-01-10T12:00:00Z");
+
+      function transactionAtDaysBefore(id, daysBefore) {
+        const date = new Date(
+          latest.getTime() - daysBefore * 24 * 60 * 60 * 1000,
+        );
+
+        return {
+          ...transactions[0],
+          invoiceNo: id,
+          invoiceDate: date.toISOString(),
+        };
+      }
+
+      fetchMock.mockResolvedValue(
+        response([
+          transactionAtDaysBefore("latest", 0),
+          transactionAtDaysBefore("inside", days - 1),
+          transactionAtDaysBefore("boundary", days),
+          transactionAtDaysBefore("outside", days + 1),
+        ]),
+      );
+
+      const { records } = await fetchDashboardData({
+        period,
+        category: "all",
+        search: "",
+      });
+
+      expect(records.map((record) => record.invoiceNo)).toEqual([
+        "latest",
+        "inside",
+        "boundary",
+      ]);
+    },
+  );
+
+  it("applies period, category, and search together and retains negative amounts", async () => {
+    fetchMock.mockResolvedValue(response());
+
+    const { records } = await fetchDashboardData({
+      period: "30d",
+      category: "Uncategorized",
+      search: "  pLaTe  ",
+    });
+
+    expect(records).toHaveLength(1);
+    expect(records[0]).toMatchObject({
+      invoiceNo: "C101",
+      amount: -4,
+      status: "Cancelled",
+    });
+  });
+
+  it("returns an empty result when combined filters have no match", async () => {
+    fetchMock.mockResolvedValue(response());
+
+    const { records } = await fetchDashboardData({
+      period: "30d",
+      category: "Other",
+      search: "plate",
+    });
+
+    expect(records).toEqual([]);
+  });
 });
-}); 
-
