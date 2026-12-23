@@ -143,7 +143,7 @@ AUSPIFY-Modern-Web-App-React/
 
 ## Deployment
 
-The application is deployed on Vercel:
+The application is deployed on Vercel.
 
 https://auspify-modern-web-app-react.vercel.app/
 
