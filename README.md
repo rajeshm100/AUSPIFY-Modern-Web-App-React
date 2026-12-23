@@ -1,7 +1,7 @@
 # AUSPIFY Modern Web App
 
-A React dashboard for exploring historical sales transactions through overview,
-analytics, and reports pages.
+A React dashboard for exploring historical sales transactions through
+overview, analytics, and reports pages.
 
 - **Live application:** https://auspify-modern-web-app-react.vercel.app/
 - **Repository:** https://github.com/rajeshm100/AUSPIFY-Modern-Web-App-React
@@ -9,10 +9,9 @@ analytics, and reports pages.
 ## Features
 
 - Overview dashboard for sales data
-- Analytics charts and visualizations
-- Reports and sales tables
-- Description column immediately after Stock code
-- Dash fallback for missing or blank stock codes and descriptions
+- Analytics and reports pages
+- Sales table with a Description column immediately after Stock code
+- Dash fallback for missing or blank descriptions
 
 ## Screenshots
 
@@ -22,6 +21,9 @@ analytics, and reports pages.
 
 ![Application screenshot 3](./historical-transactions-dashboard/src/assets/screenshot3.png)
 
+Add the screenshot files to `historical-transactions-dashboard/src/assets/`
+for these links to work.
+
 ## Tech stack
 
 - React and React DOM
@@ -29,11 +31,13 @@ analytics, and reports pages.
 - Vitest and React Testing Library
 - ESLint
 - CSS and CSS Modules
+- Python and pandas for data conversion
 
 ## Prerequisites
 
 - Node.js and npm compatible with the project's dependencies
 - Git
+- Python, if you want to regenerate the JSON data
 
 ## Getting started
 
@@ -71,13 +75,44 @@ Run these commands from the `historical-transactions-dashboard` directory:
 | `npm run build`    | Create a production build in `dist/`. |
 | `npm run preview`  | Preview the production build locally. |
 
-## Data
+## Data preparation
 
-The dashboard's JSON data file is located at
-`historical-transactions-dashboard/public/data/online-retail.json`.
+The dashboard uses JSON converted from the Online Retail Excel spreadsheet.
+The source dataset is available from the
+[UCI Machine Learning Repository: Online Retail](https://archive.ics.uci.edu/dataset/352/online+retail).
 
-The repository also includes an Online Retail spreadsheet and a conversion
-script in `historical-transactions-dashboard/src/scripts/`.
+**Dataset attribution:** Chen, D. (2015). _Online Retail_ [Dataset].
+UCI Machine Learning Repository. https://doi.org/10.24432/C5BW33
+
+Download the dataset and place `Online Retail.xlsx` in
+`historical-transactions-dashboard/src/scripts/online+retail/`.
+Python is only needed to regenerate the JSON data.
+
+From the `historical-transactions-dashboard` directory, install the required
+packages:
+
+```powershell
+python -m pip install pandas openpyxl
+```
+
+Run the conversion:
+
+```powershell
+python .\src\scripts\convert_online_retail.py ".\src\scripts\online+retail\Online Retail.xlsx"
+```
+
+By default, the script writes up to 5,000 records to
+`public/data/online-retail.json`. It checks for required columns, removes rows
+missing an invoice number, stock code, or valid invoice date, and formats dates
+as ISO strings.
+
+To change the record limit or output path:
+
+```powershell
+python .\src\scripts\convert_online_retail.py ".\src\scripts\online+retail\Online Retail.xlsx" --limit 10000 --output ".\public\data\online-retail.json"
+```
+
+Running the script with an existing output path overwrites that file.
 
 ## Project structure
 
@@ -94,6 +129,9 @@ AUSPIFY-Modern-Web-App-React/
     │   ├── hooks/
     │   ├── pages/
     │   ├── scripts/
+    │   │   ├── convert_online_retail.py
+    │   │   └── online+retail/
+    │   │       └── Online Retail.xlsx
     │   ├── services/
     │   ├── styles/
     │   ├── utils/
@@ -108,9 +146,6 @@ AUSPIFY-Modern-Web-App-React/
 The application is deployed on Vercel:
 
 https://auspify-modern-web-app-react.vercel.app/
-
-When the Vercel Git integration is configured, pushes to the production branch
-can trigger production deployments.
 
 ## Contributing
 
