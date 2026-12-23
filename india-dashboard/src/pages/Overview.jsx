@@ -1,4 +1,4 @@
-// src/pages/Overview.jsx
+ // src/pages/Overview.jsx
 import Card from "../components/Card";
 import SalesTable from "../components/SalesTable";
 import StatTile from "../components/StatTile";
@@ -26,8 +26,11 @@ export default function Overview({ records }) {
       </div>
 
       <Card title="Recent transaction lines">
-        <SalesTable records={recent} />
+        <SalesTable
+          records={recent}
+          label="Five most recent transaction lines"
+        />
       </Card>
     </div>
   );
-}
+} 

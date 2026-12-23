@@ -37,8 +37,10 @@ category: "all", // "all" or an exact category
 search: ""
 }
 
-- Relative periods end on the latest date in the entire imported dataset
-  and include the preceding 6, 29, or 89 calendar days.
+- Relative periods end on the latest source calendar date in the entire
+  imported dataset. The 7d period includes the preceding 6 calendar days;
+  the 30d and 90d periods include the preceding 30 and 90 calendar days,
+  respectively. Both endpoints are inclusive.
 - Category matching is exact. The current adapter assigns every record
   "Uncategorized".
 - Search is trimmed and case-insensitive. It matches a substring of

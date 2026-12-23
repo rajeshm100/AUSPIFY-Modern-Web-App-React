@@ -26,3 +26,6 @@ useDashboardData.js
 Would you like to share src/utils/format.js so we can check its currency setting?
 
 .
+
+Could you share the test output and SalesTable.jsx next?
+

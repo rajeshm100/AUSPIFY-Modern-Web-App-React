@@ -1,22 +1,23 @@
-import { formatDate, formatMoney } from "../utils/format";
+ import { formatDate, formatMoney } from "../utils/format";
 import styles from "./DashboardComponents.module.css";
 
-export default function SalesTable({ records }) {
+export default function SalesTable({
+  records,
+  label = "Sales matching the current filters",
+}) {
   if (records.length === 0) {
     return <p>No sales match the current filters.</p>;
   }
 
   return (
     <div
-  className={styles.tableWrapper}
-  role="region"
-  aria-label="Sales matching the current filters"
-  tabIndex={0}
->
+      className={styles.tableWrapper}
+      role="region"
+      aria-label={label}
+      tabIndex={0}
+    >
       <table className={styles.table}>
-        <caption className={styles.visuallyHidden}>
-          Sales matching the current filters
-        </caption>
+        <caption className={styles.visuallyHidden}>{label}</caption>
         <thead>
           <tr>
             <th scope="col">Sale ID</th>
@@ -42,4 +43,4 @@ export default function SalesTable({ records }) {
       </table>
     </div>
   );
-}
+} 

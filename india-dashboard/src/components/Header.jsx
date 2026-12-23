@@ -31,10 +31,10 @@ export default function Header({
             value={filters.period}
             onChange={(event) => onFilterChange("period", event.target.value)}
           >
-            <option value="7d">Latest 7 days</option>
-            <option value="30d">Latest 30 days</option>
-            <option value="90d">Latest 90 days</option>
-            <option value="all">All time</option>
+             <option value="7d">Latest 7 calendar days</option>
+<option value="30d">Latest date and prior 30 days</option>
+<option value="90d">Latest date and prior 90 days</option>
+<option value="all">All time</option>
           </select>
         </label>
 
