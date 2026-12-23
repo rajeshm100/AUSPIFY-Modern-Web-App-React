@@ -9,7 +9,7 @@ const links = [
 export default function Sidebar({ activePage, onNavigate }) {
   return (
     <aside className={styles.sidebar}>
-      <div className={styles.brand}>India Dashboard</div>
+      <div className={styles.brand}>Historical Transactions Dashboard</div>
 
       <nav className={styles.nav} aria-label="Dashboard navigation">
         {links.map((link) => (

@@ -1,5 +1,5 @@
 {
-  "name": "india-dashboard",
+  "name": "historical-transactions-dashboard",
   "private": true,
   "version": "0.0.0",
   "type": "module",
@@ -9,7 +9,7 @@
     "lint": "eslint .",
     "preview": "vite preview",
     "test": "vitest",
-  "test:run": "vitest run"
+    "test:run": "vitest run"
   },
   "dependencies": {
     "react": "^19.3.1",

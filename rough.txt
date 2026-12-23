@@ -43,3 +43,22 @@ Would you like to move on to the next dashboard feature?
 Transaction value trend shows Net value by source date. It shows only two dates: 2010-12-01 and 2010-12-02. 
 However, period filter shows 7 days, 30 days, 90 days and All time. This does not make sense.
 Shall we replace period with 2010-12-01, 2010-12-02  and All time. What do you suggest?
+
+
+Title is "India Dashboard". However the data is not India specific. Data is in £. So suggest better title. 
+
+**Historical Transactions Dashboard** is a clear choice. Replace “India Dashboard” wherever it appears in the app and page metadata.
+
+Would you like help finding and updating those references?
+
+
+npm run build
+
+```powershell
+npm pkg set name="historical-transactions-dashboard"
+npm install --package-lock-only
+```
+
+These commands rename the internal npm package and synchronize `package-lock.json`. They won’t change the visible dashboard or browser tab title; those are set in `Sidebar.jsx` and `index.html`.
+
+Would you like to verify the updated names and run the tests?
