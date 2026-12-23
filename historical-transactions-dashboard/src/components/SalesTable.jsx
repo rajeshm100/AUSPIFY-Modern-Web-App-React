@@ -24,6 +24,7 @@ export default function SalesTable({
             <th scope="col">Date</th>
             <th scope="col">Customer</th>
             <th scope="col">Stock code</th>
+            <th scope="col">Description</th>
             <th scope="col">Status</th>
             <th scope="col">Amount</th>
           </tr>
@@ -35,6 +36,7 @@ export default function SalesTable({
               <td>{formatDate(record.date)}</td>
               <td>{record.customer}</td>
               <td>{record.stockCode ?? "—"}</td>
+              <td>{record.description?.trim() || "—"}</td>
               <td>{record.status}</td>
               <td>{formatMoney(record.amount)}</td>
             </tr>
