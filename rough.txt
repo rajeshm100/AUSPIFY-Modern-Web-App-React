@@ -25,7 +25,13 @@ useDashboardData.js
 (3) useDashboardData.js 
 Would you like to share src/utils/format.js so we can check its currency setting?
 
-.
+.Would you like to move on to accessibility improvements or another feature?
 
-Could you share the test output and SalesTable.jsx next?
 
+On the Analytics page, the Product analysis shows Top 10 stock codes by absolute net value. 
+On the Overview page, Category has All Categories and Uncategorized only. So, Category does not makes sence.
+I propose that On the Overview page, we replace Category filter with  Top 10 stock codes by absolute net value. 
+What do you suggest?
+
+
+In the tables, shall we replace Category column with stock codes? What you suggest?

@@ -1,4 +1,4 @@
- // @vitest-environment jsdom
+// @vitest-environment jsdom
 
 import { afterEach, expect, it, vi } from "vitest";
 import {
@@ -20,7 +20,7 @@ vi.mock("./services/dashboardService", () => ({
 // Keep page output predictable while testing App's record wiring.
 vi.mock("./pages/Overview", () => ({
   default: ({ records }) => (
-    <p>Overview records: {records.map ( (record) => record.id).join(", ")}</p>
+    <p>Overview records: {records.map((record) => record.id).join(", ")}</p>
   ),
 }));
 
@@ -50,57 +50,51 @@ function deferred() {
   return { promise, resolve };
 }
 
-it("preserves shared filters and passes filtered records across pages", async () => {
+it("shares the selected stock code across pages and resets it when unavailable", async () => {
   vi.mocked(fetchDashboardData).mockImplementation(async (filters) => ({
     records:
-      filters.period === "90d" &&
-      filters.category === "Uncategorized" &&
-      filters.search === "sale-001"
-        ? [{ id: "sale-001" }]
-        : [{ id: "unfiltered" }],
+      filters.period === "90d"
+        ? [{ id: "other", stockCode: "PLATE", amount: 20 }]
+        : [
+            { id: "sale-001", stockCode: "MUG", amount: 100 },
+            { id: "sale-002", stockCode: "PLATE", amount: -50 },
+          ],
   }));
 
   render(<App />);
 
-  expect(await screen.findByText("Overview records: unfiltered")).toBeTruthy();
+  expect(
+    await screen.findByText("Overview records: sale-001, sale-002"),
+  ).toBeTruthy();
 
-  fireEvent.change(screen.getByLabelText("Period"), {
-    target: { value: "90d" },
-  });
-  fireEvent.change(screen.getByLabelText("Category"), {
-    target: { value: "Uncategorized" },
-  });
-  fireEvent.change(screen.getByLabelText("Search transactions"), {
-    target: { value: "sale-001" },
+  fireEvent.change(screen.getByLabelText("Stock code"), {
+    target: { value: "MUG" },
   });
 
-  expect(await screen.findByText("Overview records: sale-001")).toBeTruthy();
-  expect(fetchDashboardData).toHaveBeenLastCalledWith(
-    { period: "90d", category: "Uncategorized", search: "sale-001" },
-    expect.objectContaining({ signal: expect.anything() }),
-  );
+  expect(screen.getByText("Overview records: sale-001")).toBeTruthy();
 
   const navigation = screen.getByRole("navigation", {
     name: "Dashboard navigation",
   });
 
-  fireEvent.click(within(navigation).getByRole("button", { name: "Analytics" }));
-
-  expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("Analytics");
+  fireEvent.click(
+    within(navigation).getByRole("button", { name: "Analytics" }),
+  );
   expect(screen.getByText("Analytics records: sale-001")).toBeTruthy();
-  expect(screen.getByLabelText("Period").value).toBe("90d");
-  expect(screen.getByLabelText("Category").value).toBe("Uncategorized");
-  expect(screen.getByLabelText("Search transactions").value).toBe("sale-001");
+  expect(screen.getByLabelText("Stock code").value).toBe("MUG");
 
   fireEvent.click(within(navigation).getByRole("button", { name: "Reports" }));
-
-  expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("Reports");
   expect(screen.getByText("Reports records: sale-001")).toBeTruthy();
-  expect(
-    within(navigation)
-      .getByRole("button", { name: "Reports" })
-      .getAttribute("aria-current"),
-  ).toBe("page");
+  expect(screen.getByLabelText("Stock code").value).toBe("MUG");
+
+  fireEvent.change(screen.getByLabelText("Period"), {
+    target: { value: "90d" },
+  });
+
+  expect(await screen.findByText("Reports records: other")).toBeTruthy();
+  await waitFor(() =>
+    expect(screen.getByLabelText("Stock code").value).toBe(""),
+  );
 });
 
 it("refreshes with current filters and disables refresh while loading", async () => {
@@ -174,4 +168,41 @@ it("debounces search and fetches only the final value", async () => {
     { period: "30d", category: "all", search: "sale-001" },
     expect.objectContaining({ signal: expect.anything() }),
   );
+});
+
+it("ranks the top 10 stock codes by absolute net value", async () => {
+  const productRecords = Array.from({ length: 10 }, (_, index) => ({
+    id: `product-${index + 1}`,
+    stockCode: `P${index + 1}`,
+    amount: (index + 1) * 10,
+  }));
+
+  vi.mocked(fetchDashboardData).mockResolvedValue({
+    records: [
+      ...productRecords,
+      { id: "negative", stockCode: "NEG", amount: -120 },
+      { id: "mug-sale", stockCode: "MUG", amount: 100 },
+      { id: "mug-return", stockCode: "MUG", amount: -95 },
+    ],
+  });
+
+  render(<App />);
+
+  const stockCode = await screen.findByLabelText("Stock code");
+
+  await waitFor(() => {
+    expect(within(stockCode).getAllByRole("option")).toHaveLength(11);
+  });
+
+  expect(
+    within(stockCode)
+      .getAllByRole("option")
+      .map((option) => option.value),
+  ).toEqual(["", "NEG", "P10", "P9", "P8", "P7", "P6", "P5", "P4", "P3", "P2"]);
+
+  // MUG nets to 5 after the return, so it falls outside the top 10.
+  expect(within(stockCode).queryByRole("option", { name: "MUG" })).toBeNull();
+
+  fireEvent.change(stockCode, { target: { value: "NEG" } });
+  expect(screen.getByText("Overview records: negative")).toBeTruthy();
 });

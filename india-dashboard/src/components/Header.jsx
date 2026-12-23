@@ -11,6 +11,7 @@ const titles = {
 export default function Header({
   activePage,
   filters,
+  topStockCodes,
   onFilterChange,
   onRefresh,
   loading,
@@ -31,23 +32,28 @@ export default function Header({
             value={filters.period}
             onChange={(event) => onFilterChange("period", event.target.value)}
           >
-             <option value="7d">Latest 7 calendar days</option>
-<option value="30d">Latest date and prior 30 days</option>
-<option value="90d">Latest date and prior 90 days</option>
-<option value="all">All time</option>
+            <option value="7d">Latest 7 calendar days</option>
+            <option value="30d">Latest date and prior 30 days</option>
+            <option value="90d">Latest date and prior 90 days</option>
+            <option value="all">All time</option>
           </select>
         </label>
 
         <label>
-          Category
+          Stock code
           <select
-            value={filters.category}
+            value={filters.stockCode}
             onChange={(event) =>
-              onFilterChange("category", event.target.value)
+              onFilterChange("stockCode", event.target.value)
             }
+            disabled={loading}
           >
-            <option value="all">All categories</option>
-            <option value="Uncategorized">Uncategorized</option>
+            <option value="">All stock codes</option>
+            {topStockCodes.map(({ code }) => (
+              <option key={code} value={code}>
+                {code}
+              </option>
+            ))}
           </select>
         </label>
 
