@@ -53,7 +53,7 @@ function deferred() {
 it("shares the selected stock code across pages and resets it when unavailable", async () => {
   vi.mocked(fetchDashboardData).mockImplementation(async (filters) => ({
     records:
-      filters.period === "90d"
+      filters.period === "2010-12-02"
         ? [{ id: "other", stockCode: "PLATE", amount: 20 }]
         : [
             { id: "sale-001", stockCode: "MUG", amount: 100 },
@@ -87,8 +87,8 @@ it("shares the selected stock code across pages and resets it when unavailable",
   expect(screen.getByText("Reports records: sale-001")).toBeTruthy();
   expect(screen.getByLabelText("Stock code").value).toBe("MUG");
 
-  fireEvent.change(screen.getByLabelText("Period"), {
-    target: { value: "90d" },
+  fireEvent.change(screen.getByLabelText("Date"), {
+    target: { value: "2010-12-02" },
   });
 
   expect(await screen.findByText("Reports records: other")).toBeTruthy();
@@ -118,7 +118,7 @@ it("refreshes with current filters and disables refresh while loading", async ()
 
   await waitFor(() => expect(fetchDashboardData).toHaveBeenCalledTimes(2));
   expect(fetchDashboardData).toHaveBeenLastCalledWith(
-    { period: "30d", category: "all", search: "" },
+    { period: "all", category: "all", search: "" },
     expect.objectContaining({ signal: expect.anything() }),
   );
 
@@ -165,7 +165,7 @@ it("debounces search and fetches only the final value", async () => {
 
   expect(fetchDashboardData).toHaveBeenCalledTimes(1);
   expect(fetchDashboardData).toHaveBeenLastCalledWith(
-    { period: "30d", category: "all", search: "sale-001" },
+    { period: "all", category: "all", search: "sale-001" },
     expect.objectContaining({ signal: expect.anything() }),
   );
 });
@@ -205,4 +205,43 @@ it("ranks the top 10 stock codes by absolute net value", async () => {
 
   fireEvent.change(stockCode, { target: { value: "NEG" } });
   expect(screen.getByText("Overview records: negative")).toBeTruthy();
+});
+
+it("filters records by date and restores both dates", async () => {
+  const records = [
+    { id: "first", date: "2010-12-01", stockCode: "A", amount: 10 },
+    { id: "second", date: "2010-12-02", stockCode: "B", amount: 20 },
+  ];
+
+  vi.mocked(fetchDashboardData).mockImplementation(async ({ period }) => ({
+    records:
+      period === "all"
+        ? records
+        : records.filter((record) => record.date === period),
+  }));
+
+  render(<App />);
+
+  expect(
+    await screen.findByText("Overview records: first, second"),
+  ).toBeTruthy();
+
+  const date = screen.getByLabelText("Date");
+  expect(date.value).toBe("all");
+  expect(
+    within(date)
+      .getAllByRole("option")
+      .map((option) => option.value),
+  ).toEqual(["all", "2010-12-01", "2010-12-02"]);
+
+  fireEvent.change(date, { target: { value: "2010-12-01" } });
+  expect(await screen.findByText("Overview records: first")).toBeTruthy();
+
+  fireEvent.change(date, { target: { value: "2010-12-02" } });
+  expect(await screen.findByText("Overview records: second")).toBeTruthy();
+
+  fireEvent.change(date, { target: { value: "all" } });
+  expect(
+    await screen.findByText("Overview records: first, second"),
+  ).toBeTruthy();
 });

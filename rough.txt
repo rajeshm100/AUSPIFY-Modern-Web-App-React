@@ -35,3 +35,11 @@ What do you suggest?
 
 
 In the tables, shall we replace Category column with stock codes? What you suggest?
+
+Would you like to move on to the next dashboard feature?
+
+
+
+Transaction value trend shows Net value by source date. It shows only two dates: 2010-12-01 and 2010-12-02. 
+However, period filter shows 7 days, 30 days, 90 days and All time. This does not make sense.
+Shall we replace period with 2010-12-01, 2010-12-02  and All time. What do you suggest?

@@ -1,4 +1,4 @@
- import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Sidebar from "./components/Sidebar";
 import Header from "./components/Header";
 import DashboardState from "./components/DashboardState";
@@ -17,7 +17,7 @@ const pages = {
 export default function App() {
   const [activePage, setActivePage] = useState("overview");
   const [filters, setFilters] = useState({
-    period: "30d",
+    period: "all",
     stockCode: "",
     search: "",
   });
@@ -55,8 +55,7 @@ export default function App() {
       .map(([code, value]) => ({ code, value }))
       .sort(
         (a, b) =>
-          Math.abs(b.value) - Math.abs(a.value) ||
-          a.code.localeCompare(b.code),
+          Math.abs(b.value) - Math.abs(a.value) || a.code.localeCompare(b.code),
       )
       .slice(0, 10);
   }, [records]);

@@ -17,7 +17,7 @@ afterEach(() => {
 
 function TestDashboard() {
   const { records, loading, error, refresh } = useDashboardData({
-    period: "30d",
+    period: "all",
     category: "all",
     search: "",
   });

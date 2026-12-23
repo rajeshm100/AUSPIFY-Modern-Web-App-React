@@ -154,4 +154,47 @@ describe("Analytics", () => {
     expect(products.getByText("SKU-0")).toBeTruthy();
     expect(products.queryByText("SKU-1")).toBeNull();
   });
+
+  it("shows one aggregated trend point for a selected date", () => {
+    const { rerender } = render(
+      <Analytics
+        records={[
+          record({ date: "2010-12-01", amount: 20 }),
+          record({ date: "2010-12-01", amount: -5 }),
+          record({ date: "2010-12-02", amount: 30 }),
+        ]}
+      />,
+    );
+
+    const trend = within(
+      screen.getByRole("region", { name: "Transaction value trend" }),
+    );
+
+    expect(trend.getAllByRole("listitem")).toHaveLength(2);
+
+    // Simulate the records passed in after selecting December 1.
+    rerender(
+      <Analytics
+        records={[
+          record({ date: "2010-12-01", amount: 20 }),
+          record({ date: "2010-12-01", amount: -5 }),
+        ]}
+      />,
+    );
+
+    expect(trend.getAllByRole("listitem")).toHaveLength(1);
+    expect(trend.getByText("2010-12-01")).toBeTruthy();
+    expect(trend.getByText("money:15")).toBeTruthy();
+    expect(trend.queryByText("2010-12-02")).toBeNull();
+
+    // Simulate selecting December 2.
+    rerender(
+      <Analytics records={[record({ date: "2010-12-02", amount: 30 })]} />,
+    );
+
+    expect(trend.getAllByRole("listitem")).toHaveLength(1);
+    expect(trend.getByText("2010-12-02")).toBeTruthy();
+    expect(trend.getByText("money:30")).toBeTruthy();
+    expect(trend.queryByText("2010-12-01")).toBeNull();
+  });
 });

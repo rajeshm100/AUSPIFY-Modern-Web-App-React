@@ -1,10 +1,6 @@
 // src/services/dashboardService.js
 
-function subtractDays(dateString, days) {
-  const [year, month, day] = dateString.split("-").map(Number);
-  const date = new Date(Date.UTC(year, month - 1, day - days));
-  return date.toISOString().slice(0, 10);
-}
+ 
 
 function mapTransaction(transaction, index) {
   const quantity = Number(transaction.quantity);
@@ -35,25 +31,11 @@ function mapTransaction(transaction, index) {
 }
 
 function filterRecords(records, filters = {}) {
-  const { period = "30d", category = "all", search = "" } = filters;
+  const { period = "all", category = "all", search = "" } = filters;
   const searchTerm = search.trim().toLowerCase();
 
-  // Offsets from the latest dataset date, inclusive.
-  const periodOffsets = { "7d": 6, "30d": 30, "90d": 90 };
-
-  const latestDate = records.reduce(
-    (latest, record) => (record.date > latest ? record.date : latest),
-    "",
-  );
-  const offset = periodOffsets[period];
-  const firstDate =
-    latestDate && offset !== undefined
-      ? subtractDays(latestDate, offset)
-      : null;
-
   return records.filter((record) => {
-    const matchesPeriod =
-      !firstDate || (record.date >= firstDate && record.date <= latestDate);
+    const matchesDate = period === "all" || record.date === period;
     const matchesCategory = category === "all" || record.category === category;
     const matchesSearch =
       !searchTerm ||
@@ -65,9 +47,10 @@ function filterRecords(records, filters = {}) {
         record.stockCode,
       ].some((value) => value.toLowerCase().includes(searchTerm));
 
-    return matchesPeriod && matchesCategory && matchesSearch;
+    return matchesDate && matchesCategory && matchesSearch;
   });
 }
+
 let recordsPromise;
 
 function loadRecords() {
